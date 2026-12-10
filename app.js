@@ -327,10 +327,16 @@
         $("solanaBody").innerHTML = '<tr><td colspan="7" class="loading-cell">Solana list failed to load: ' + esc(err.message) + '. Refresh to try again.</td></tr>';
       });
     var poolsP = api("/onchain/networks/solana/trending_pools")
-      .then(function (d) { state.pools = d.data || []; })
-      .catch(function (err) {
-        fail("Solana pools", err);
-        $("poolsBody").innerHTML = '<tr><td colspan="5" class="loading-cell">Trending pools failed to load: ' + esc(err.message) + '. Refresh to try again.</td></tr>';
+      .then(function (d) {
+        state.pools = d.data || [];
+        // Pools loaded (e.g. via the Netlify proxy with a key): show the panel.
+        $("poolsPanel").style.display = "";
+      })
+      .catch(function () {
+        // The public API returns 401 for trending pools: that endpoint needs
+        // a Pro/Analyst key. Hide the pools section entirely instead of
+        // showing a warning; the rest of the page is unaffected.
+        $("poolsPanel").style.display = "none";
       });
     var trendP = api("/search/trending").then(function (d) {
       state.trending = (d.coins || []).map(function (c) { return c.item; });
